@@ -72,7 +72,7 @@
           </details>
           <details>
             <summary>Which platforms are available today?</summary>
-            <p><strong>Android</strong> (JitPack 1.0.5), <strong>iOS</strong> (SPM on GitLab), and <strong>Flutter</strong> (<a href="https://pub.dev/packages/bnotify_flutter" target="_blank" rel="noopener">bnotify_flutter</a> on pub.dev) are production-ready. <strong>Web</strong> and <strong>React Native</strong> are coming soon.</p>
+            <p><strong>Android</strong> (JitPack bnotifysdk 1.0.6), <strong>iOS</strong> (SPM on GitLab), and <strong>Flutter</strong> (<a href="https://pub.dev/packages/bnotify_flutter" target="_blank" rel="noopener">bnotify_flutter</a> 0.1.3 on pub.dev) are production-ready. <strong>Web</strong> and <strong>React Native</strong> are coming soon.</p>
           </details>
           <details>
             <summary>How do I create a project and add an app?</summary>
@@ -84,7 +84,7 @@
           </details>
           <details>
             <summary>What is the Android Maven coordinate?</summary>
-            <p><code>implementation("com.github.bnotify.bnotifysdk:bnotifysdk:1.0.5")</code> with JitPack repository. Plugin: <code>com.github.bnotify.bnotifysdk:bnotifyplugin:1.0.5</code>, apply id <code>com.github.bnotifysdk.bnotifyplugin</code>.</p>
+            <p><code>implementation("com.github.bnotify.bnotifysdk:bnotifysdk:1.0.6")</code> with JitPack repository. Plugin: <code>com.github.bnotify.bnotifysdk:bnotifyplugin:1.0.5</code>, apply id <code>com.github.bnotifysdk.bnotifyplugin</code>.</p>
           </details>
           <details>
             <summary>What is the iOS package URL?</summary>
@@ -103,6 +103,10 @@
             <p>No. In-app campaigns render inside the running app. System notifications appear in the tray or on the lock screen. Both are configured from the BNotify dashboard.</p>
           </details>
           <details>
+            <summary>What is new in Android 1.0.6, iOS, and Flutter 0.1.3?</summary>
+            <p><strong>Android bnotifysdk 1.0.6</strong> adds <code>InAppMessenger.setPresentationGate</code>. The <strong>iOS SDK</strong> adds <code>BNotifyInApp.setPresentationGate</code>. Both can queue an in-app campaign instead of showing it, and <code>maxPerDay</code> counts only a message that is presented. <strong>Flutter 0.1.3</strong> wraps that gate with <code>configureInApp</code>, <code>setCurrentRoute</code>, and <code>setInAppAllowed</code> so a Flutter app can limit in-app UI to selected routes or a button. Apps that do not call the new APIs keep the previous behavior. The Gradle plugin stays <code>bnotifyplugin:1.0.5</code>.</p>
+          </details>
+          <details>
             <summary>Can I use the SDKs offline / without a dashboard project?</summary>
             <p>Device registration and delivery require valid project credentials and a network connection.</p>
           </details>
@@ -112,7 +116,7 @@
           </details>
           <details>
             <summary>What is the Flutter package name?</summary>
-            <p><code>bnotify_flutter: ^0.1.2</code> on <a href="https://pub.dev/packages/bnotify_flutter" target="_blank" rel="noopener">pub.dev</a>. Follow the <a href="flutter.html">Flutter integration guide</a>. The Flutter plugin source is not public; install from pub.dev only.</p>
+            <p><code>bnotify_flutter: ^0.1.3</code> on <a href="https://pub.dev/packages/bnotify_flutter" target="_blank" rel="noopener">pub.dev</a>. Follow the <a href="flutter.html">Flutter integration guide</a>. The Flutter plugin source is not public; install from pub.dev only. Version 0.1.3 adds optional screen-scoped and button-scoped in-app messages.</p>
           </details>
           <details>
             <summary>How do I get help for Web or React Native?</summary>

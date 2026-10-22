@@ -83,6 +83,12 @@
           </div>
         </section>
 
+        <div class="callout tip">
+          <div class="callout-title">New SDK releases</div>
+          <p><strong>Android bnotifysdk 1.0.6</strong> and the <strong>iOS SDK</strong> add an optional in-app presentation gate. A campaign can be queued off a screen you do not want, and <code>maxPerDay</code> is counted only when the message is actually shown. Existing native apps stay on the previous behavior until they call the new method.</p>
+          <p><strong>Flutter bnotify_flutter 0.1.3</strong> adds optional screen-scoped and button-scoped in-app messages (<code>configureInApp</code>, <code>setCurrentRoute</code>, <code>setInAppAllowed</code>). Apps that do not call those methods keep today's in-app behavior. Install <code>bnotify_flutter: ^0.1.3</code> from pub.dev. It uses Android bnotifysdk 1.0.6.</p>
+        </div>
+
         <h2>Choose your platform</h2>
         <p class="lead">Start in the <a href="console.html">Console</a> (project + app + config file), then follow the platform guide: repositories, initialization, permissions, and verification.</p>
 
@@ -93,7 +99,7 @@
             <p>Add the Android SDK, initialize once, and receive system notifications plus in-app campaigns.</p>
             <div class="card-foot">
               <span class="badge badge-live">Available</span>
-              <span>minSdk 24 · v1.0.5</span>
+              <span>minSdk 24 · v1.0.6</span>
             </div>
           </a>
           <a class="platform-card" href="ios.html">
@@ -120,7 +126,7 @@
             <p>Add the Dart plugin from pub.dev. It wraps the native Android and iOS BNotify SDKs for push and in-app messaging.</p>
             <div class="card-foot">
               <span class="badge badge-live">Available</span>
-              <span>bnotify_flutter 0.1.2</span>
+              <span>bnotify_flutter 0.1.3</span>
             </div>
           </a>
           <div class="platform-card disabled">

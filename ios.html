@@ -85,6 +85,11 @@
         <h1>iOS SDK integration</h1>
         <p class="lead">Add BNotify with Swift Package Manager, enable Push Notifications, drop in <code>bnotify-config.plist</code>, and wire AppDelegate. Optionally add a Notification Service Extension for delivery tracking and rich images.</p>
 
+        <div class="callout tip">
+          <div class="callout-title">New in the iOS SDK</div>
+          <p>Optional in-app presentation gate: <code>BNotifyInApp.setPresentationGate(configured:enabled:)</code>. When the gate is closed, a matching campaign is queued and <code>maxPerDay</code> is not consumed until the message is shown. Apps that never call this method keep the previous behavior. Update the Swift package from <code>main</code> to pick it up. Flutter <code>bnotify_flutter</code> 0.1.3 uses this for screen-scoped in-app messages.</p>
+        </div>
+
         <div class="callout info">
           <div class="callout-title">Create the app in Console first</div>
           <p>Before SPM setup, <a href="console.html">create a project, add an iOS app, and download <code>bnotify-config.plist</code></a>. Then continue below.</p>
@@ -351,6 +356,10 @@ class NotificationService: UNNotificationServiceExtension {
 
         <h2 id="inapp">In-app messages</h2>
         <p>In-app campaigns appear inside the app (modal, card, top banner, fullscreen, and image). They are separate from lock-screen notifications. Optional custom triggers:</p>
+        <div class="callout tip">
+          <div class="callout-title">Optional presentation gate</div>
+          <p><code>BNotifyInApp.setPresentationGate(configured: true, enabled: false)</code> queues the campaign instead of presenting it. Pass <code>enabled: true</code> to show one queued campaign. <code>configured: false</code> restores the default. A queued campaign does not increment <code>maxPerDay</code>. UI that was already on an allowed screen is dismissed when the gate closes, and that impression stays counted.</p>
+        </div>
         <div class="pre-wrap">
           <span class="lang">Swift</span>
           <button class="copy-btn" type="button">Copy</button>
