@@ -59,7 +59,10 @@
           <a href="#android">Android host</a>
           <a href="#ios">iOS host</a>
           <a href="#inapp">In-app</a>
-          <a href="#routing">Tap routing</a>
+          <a href="#clicks">Notification clicks</a>
+          <a href="#deeplinks">Deep links</a>
+          <a href="#payloads">Payloads</a>
+          <a href="#click-tests">Click tests</a>
           <a href="#verify">Verification</a>
           <a href="#troubleshoot">Troubleshooting</a>
         </div>
@@ -114,7 +117,10 @@
             <li><a href="#ios">Step 5 — iOS host</a></li>
             <li><a href="#inapp">In-app campaigns</a></li>
             <li><a href="#inapp-scope">Screen and button scope</a></li>
-            <li><a href="#routing">Notification tap routing</a></li>
+            <li><a href="#clicks">Notification clicks</a></li>
+            <li><a href="#deeplinks">Deep links and URLs</a></li>
+            <li><a href="#payloads">Payloads</a></li>
+            <li><a href="#click-tests">Click tests</a></li>
             <li><a href="#verify">Verification</a></li>
             <li><a href="#troubleshoot">Troubleshooting</a></li>
           </ol>
@@ -373,18 +379,89 @@ ElevatedButton(
         </div>
         <p>If the button runs on a route that is not allowed, the campaign waits until an allowed route is active. <code>setInAppAllowed(currentRoute == '/home')</code> is the same gate without a route list. When both are set, the route and the manual flag both have to allow the UI.</p>
 
-        <h2 id="routing">Notification tap routing</h2>
-        <p>Listen to <code>BNotify.onClick</code> and use <code>click.screen</code> (set on the campaign in the Console) to navigate. Subscribe in <code>main()</code> before <code>initialize</code> so a tap that opened a killed app still reaches Dart.</p>
+        <h2 id="clicks">Notification click handling</h2>
+        <div class="callout info">
+          <div class="callout-title">Display and tap are different</div>
+          <p>A notification can show in the tray while the tap still fails to open a screen. <code>BNotify.onMessage</code> is the payload stream. <code>BNotify.onClick</code> is the tap. Opening a route or URL is application code. See also <a href="android.html">Android</a> and <a href="ios.html#nse">iOS rich notifications</a>.</p>
+        </div>
+        <p>Subscribe in <code>main()</code> before <code>initialize</code>. Plugin 0.1.3 queues a click on Android and iOS until that listener exists. There is no <code>getInitialNotification()</code> API.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>State</th><th>SDK</th><th>Host</th></tr></thead>
+            <tbody>
+              <tr><td>Foreground</td><td><code>onClick</code> while the UI is visible</td><td>Navigate, or ignore if already on that route</td></tr>
+              <tr><td>Background</td><td>Process resumes and <code>onClick</code> fires</td><td>Navigate when the router exists</td></tr>
+              <tr><td>Terminated</td><td>Click is queued until Dart listens</td><td>Subscribe before <code>initialize</code></td></tr>
+              <tr><td>Login required</td><td>Click is still emitted</td><td>Keep a pending destination until the session is valid</td></tr>
+              <tr><td>Router not ready</td><td>Click can arrive before the first frame</td><td>Hold it until the navigator exists</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><code>BNotifyClick</code> fields: <code>screen</code> (route hint), <code>notificationId</code>, <code>type</code>, <code>action</code>, <code>extras</code>. Route with <code>screen</code>. <code>action</code> is the platform tap marker (<code>clicked</code> on Android; the notification action identifier on iOS), not a payload string such as <code>navigate</code>.</p>
+        <p>Android <code>onClick</code> does not include <code>deepLink</code>. If <code>screen</code>, <code>notificationId</code>, and <code>type</code> are all missing, Android emits no click. iOS copies <code>deepLink</code> onto <code>extras</code> when the payload has it. Dedupe with <code>notificationId</code> so a relaunched activity does not navigate twice.</p>
+        <p>Hold the destination until startup navigation finishes. A splash or login <code>go()</code> that runs after the first frame will replace a screen you already opened.</p>
         <div class="pre-wrap">
           <span class="lang">Dart</span>
           <button class="copy-btn" type="button">Copy</button>
           <pre><code>BNotify.onClick.listen((click) {
-  final screen = click.screen;
+  final screen = click.screen?.trim();
   if (screen == null || screen.isEmpty) return;
-  navigatorKey.currentState?.pushNamed(screen);
+  final id = click.notificationId;
+  if (id != null && id == lastHandledId) return;
+  if (!navigatorReady || !sessionValid) {
+    pending = click;
+    return;
+  }
+  lastHandledId = id;
+  openAllowListedRoute(screen);
 });</code></pre>
         </div>
-        <p>Optional: <code>await BNotify.setAutoNotifications(false)</code> on Android to draw your own UI from <code>onMessage</code>. iOS always uses the system notification UI.</p>
+        <p>Optional: <code>await BNotify.setAutoNotifications(false)</code> on Android to draw your own UI from <code>onMessage</code>. That custom banner does not emit <code>onClick</code>. iOS always uses the system notification UI.</p>
+
+        <h2 id="deeplinks">Deep links and external URLs</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Goal</th><th>What to put in the payload</th><th>Who opens it</th></tr></thead>
+            <tbody>
+              <tr><td>Flutter screen</td><td><code>screen</code> set to a route your app allow-lists</td><td>GoRouter <code>go</code> / <code>push</code>, or <code>Navigator.pushNamed</code></td></tr>
+              <tr><td>A specific record</td><td><code>screen</code> plus an id in custom data</td><td>Your app looks up the id. The SDK does not resolve accounts or products.</td></tr>
+              <tr><td>HTTPS page</td><td><code>deepLink</code> with an <code>https</code> URL</td><td>Your app, after rejecting <code>javascript:</code>, <code>file:</code>, and unknown schemes. On Android 0.1.3 the tap map omits <code>deepLink</code>; read it from <code>onMessage</code> or add it on iOS via <code>extras</code>.</td></tr>
+              <tr><td>Universal Links / App Links</td><td>OS association, not a BNotify API</td><td>Associated Domains and Android intent filters</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="payloads">Payloads</h2>
+        <p>Example only. Do not put secrets or session tokens in a notification.</p>
+        <div class="pre-wrap">
+          <span class="lang">JSON</span>
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>{
+  "title": "Account update",
+  "message": "Review the latest change.",
+  "screen": "/account/update",
+  "notificationId": "n-123",
+  "deepLink": "https://example.com/help",
+  "imageUrl": "https://cdn.example.com/banner.png"
+}</code></pre>
+        </div>
+        <p>Inspect keys on a device without printing tokens: <code>click.extras.keys</code> and <code>message.screen</code> / <code>message.deepLink</code>.</p>
+
+        <h2 id="click-tests">Click tests</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>App state</th><th>Action</th><th>Expected</th></tr></thead>
+            <tbody>
+              <tr><td>Foreground, another screen</td><td>Tap</td><td>Allow-listed destination opens</td></tr>
+              <tr><td>Foreground, already on that screen</td><td>Tap</td><td><code>onClick</code> fires; <code>go</code> to the same path can look like a no-op</td></tr>
+              <tr><td>Background</td><td>Tap</td><td>App resumes and processes the destination</td></tr>
+              <tr><td>Terminated</td><td>Tap</td><td>App launches; destination runs after init and auth</td></tr>
+              <tr><td>Login required</td><td>Tap</td><td>Existing login flow runs, then the destination</td></tr>
+              <tr><td>Empty or unknown <code>screen</code></td><td>Tap</td><td>App opens, no crash, no arbitrary route</td></tr>
+              <tr><td>Same <code>notificationId</code> twice</td><td>Process</td><td>Second navigation is skipped</td></tr>
+            </tbody>
+          </table>
+        </div>
 
         <h2 id="verify">Verification</h2>
         <p>Use a physical device and real Console files (not placeholders).</p>
@@ -415,7 +492,9 @@ ElevatedButton(
               <tr><td>Launch crash (Android theme)</td><td><code>LaunchTheme</code> / <code>NormalTheme</code> must use <code>Theme.AppCompat.*</code></td></tr>
               <tr><td>Gradle cannot find <code>bnotifysdk</code></td><td>JitPack missing from Gradle repositories</td></tr>
               <tr><td><code>minSdk</code> error</td><td>Set <code>minSdk = 24</code> in the app module</td></tr>
-              <tr><td>iOS images missing</td><td>No Notification Service Extension / App Group</td></tr>
+              <tr><td>iOS images missing</td><td>No Notification Service Extension / App Group. See <a href="ios.html#nse">iOS NSE</a>.</td></tr>
+              <tr><td>Tap opens the app but not the screen</td><td>Empty <code>screen</code>, listener after <code>initialize</code>, or splash/login navigation replaced the destination. See <a href="#clicks">clicks</a>.</td></tr>
+              <tr><td>Foreground tap does nothing</td><td>Only <code>onMessage</code> is handled, <code>screen</code> is unknown, or <code>go</code> targets the current route.</td></tr>
             </tbody>
           </table>
         </div>

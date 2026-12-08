@@ -115,6 +115,10 @@
             <p>In Console → <strong>Settings</strong>, copy <strong>Webhooks</strong> (the POST URL) and <strong>API Key</strong> (the <code>apiToken</code> field). POST a JSON body that includes <code>tokens</code> for the devices that should receive it. If <code>isScheduled</code> is <code>false</code>, omit <code>scheduledAt</code>. Full contract: <a href="backend-api.html">Backend API</a>.</p>
           </details>
           <details>
+            <summary>Why does a Flutter notification show but the tap does not open my screen?</summary>
+            <p>Display and tap are separate. Listen to <code>BNotify.onClick</code> before <code>initialize</code>, map <code>click.screen</code> to an allow-listed route, and keep that destination until login and the navigator are ready. <code>onMessage</code> is not a tap. Details: <a href="flutter.html#clicks">Flutter notification clicks</a>.</p>
+          </details>
+          <details>
             <summary>What is the Flutter package name?</summary>
             <p><code>bnotify_flutter: ^0.1.3</code> on <a href="https://pub.dev/packages/bnotify_flutter" target="_blank" rel="noopener">pub.dev</a>. Follow the <a href="flutter.html">Flutter integration guide</a>. The Flutter plugin source is not public; install from pub.dev only. Version 0.1.3 adds optional screen-scoped and button-scoped in-app messages.</p>
           </details>
